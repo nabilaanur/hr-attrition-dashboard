@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>Analisis Attrition &amp; Kinerja Karyawan</title>
+  <meta name="description" content="Dashboard Analitik Attrition &amp; Kinerja Karyawan berbasis hr_attrition_clean.csv">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Lewati ke konten utama</a>
+
+  <div class="app-frame">
+    <!-- Top Floating Header Bar: Logo left, 5-Tab Pill Nav center, ID/EN + Theme right -->
+    <header class="top-header">
+      <div class="top-header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="10" fill="var(--color-hero-bg)"/>
+              <path d="M9.5 21V15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M16 21V11" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M22.5 21V16.2" stroke="#F0A087" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="22.5" cy="11.5" r="2.2" fill="#F0A087"/>
+            </svg>
+          </div>
+          <span class="brand-name" data-i18n="brandShort">Analitik SDM</span>
+        </div>
+
+        <nav class="top-nav-wrap" aria-label="Navigasi utama dashboard" data-i18n-aria="tablistLabel">
+          <div
+            class="tablist scroller"
+            id="dashboard-tablist"
+            role="tablist"
+            focusgroup="tablist nomemory"
+            aria-label="Navigasi utama dashboard"
+            data-i18n-aria="tablistLabel"
+          >
+            <button type="button" role="tab" id="tab-overview" class="tab-btn" aria-selected="true" focusgroupstart data-panel="panel-overview">
+              <span data-i18n="tabOverview">Ringkasan</span>
+            </button>
+            <button type="button" role="tab" id="tab-drivers" class="tab-btn" aria-selected="false" tabindex="-1" data-panel="panel-drivers">
+              <span data-i18n="tabDrivers">Pemicu Resign</span>
+            </button>
+            <button type="button" role="tab" id="tab-compensation" class="tab-btn" aria-selected="false" tabindex="-1" data-panel="panel-compensation">
+              <span data-i18n="tabCompensation">Kompensasi</span>
+            </button>
+            <button type="button" role="tab" id="tab-recommendations" class="tab-btn" aria-selected="false" tabindex="-1" data-panel="panel-recommendations">
+              <span data-i18n="tabRecommendations">Rekomendasi</span>
+            </button>
+            <button type="button" role="tab" id="tab-methodology" class="tab-btn" aria-selected="false" tabindex="-1" data-panel="panel-methodology">
+              <span data-i18n="tabMethodology">SQL &amp; Metode</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Pilihan bahasa" data-i18n-aria="langGroupLabel">
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="true">ID</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+
+          <button type="button" class="theme-toggle" id="theme-toggle">
+            <span class="theme-branch theme-branch-to-dark">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+              <span class="theme-label" data-i18n="switchToDark">Mode Gelap</span>
+            </span>
+            <span class="theme-branch theme-branch-to-light">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <span class="theme-label" data-i18n="switchToLight">Mode Terang</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Body: Slim Left Icon Sidebar + Content Column -->
+    <div class="workspace-shell">
+      <aside class="icon-rail" aria-label="Navigasi cepat dan pintasan filter" data-i18n-aria="sidebarLabel">
+        <div class="rail-pill-group">
+          <button type="button" class="rail-btn is-active" data-rail-tab="tab-overview" aria-label="Ringkasan" data-i18n-aria="railOverview" title="Ringkasan">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="11" y="3" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="3" y="11" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="11" y="11" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn" data-rail-tab="tab-drivers" aria-label="Pemicu Resign" data-i18n-aria="railDrivers" title="Pemicu Resign">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 14.5L7.8 10.2L11 12.6L16.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 6H16.5V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn" data-rail-tab="tab-compensation" aria-label="Kompensasi" data-i18n-aria="railCompensation" title="Kompensasi">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10 6.2V13.8M12.3 8.1C12.3 7.2 11.3 6.8 10 6.8C8.7 6.8 7.7 7.3 7.7 8.2C7.7 9.2 8.7 9.6 10 9.9C11.3 10.2 12.3 10.6 12.3 11.7C12.3 12.7 11.3 13.2 10 13.2C8.7 13.2 7.7 12.7 7.7 11.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn" data-rail-tab="tab-recommendations" aria-label="Rekomendasi" data-i18n-aria="railRecommendations" title="Rekomendasi">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="4" y="3" width="12" height="14" rx="2.4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M7.2 7.6H12.8M7.2 10.4H12.8M7.2 13.2H10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn" data-rail-tab="tab-methodology" aria-label="SQL &amp; Metode" data-i18n-aria="railMethodology" title="SQL &amp; Metode">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <ellipse cx="10" cy="5.5" rx="6" ry="2.4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4 5.5V10C4 11.3 6.7 12.4 10 12.4C13.3 12.4 16 11.3 16 10V5.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4 10V14.5C4 15.8 6.7 16.9 10 16.9C13.3 16.9 16 15.8 16 14.5V10" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="rail-pill-group">
+          <button type="button" class="rail-btn rail-btn-risk" id="rail-filter-overtime" aria-pressed="false" aria-label="Pintasan Filter: Lembur = Yes" data-i18n-aria="railOvertimeToggle" title="Pintasan Filter: Lembur = Yes">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10 7V10.5L12.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7.5 2.5H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn rail-btn-risk" id="rail-filter-salesrep" aria-pressed="false" aria-label="Pintasan Filter: Jabatan = Sales Representative" data-i18n-aria="railSalesRepToggle" title="Pintasan Filter: Jabatan = Sales Representative">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3.2L17 15.8H3L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M10 8.2V11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="10" cy="13.8" r="0.9" fill="currentColor"/>
+            </svg>
+          </button>
+
+          <button type="button" class="rail-btn" id="rail-reset-btn" aria-label="Atur Ulang Semua Filter" data-i18n-aria="railReset" title="Atur Ulang Semua Filter">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10A6 6 0 1 0 5.8 5.8L4 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 4V7.5H7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Column -->
+      <main id="main-content" class="main-column">
+        <!-- Greeting & Global Filter Bar -->
+        <section class="greeting-filter-bar" aria-label="Judul dashboard dan filter global" data-i18n-aria="filterBarAria">
+          <div class="greeting-block">
+            <h1 class="greeting-title" data-i18n="greetingTitle">Analisis Attrition &amp; Kinerja Karyawan</h1>
+            <p class="greeting-sub">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="dataset-summary-text" aria-live="polite">hr_attrition_clean.csv &middot; Menampilkan 1.470 dari 1.470 baris</span>
+            </p>
+          </div>
+
+          <div class="filter-bar-card">
+            <div class="filter-bar-header">
+              <span class="filter-bar-label" data-i18n="globalFiltersTitle">Filter Global</span>
+              <button type="button" class="btn-reset-pill" id="reset-filters-btn" disabled>
+                <svg class="icon-sm" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3.5 9A5.5 5.5 0 1 0 5.1 5.1L3.5 6.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3.5 3.5V6.7H6.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span data-i18n="resetFilter">Atur Ulang Filter</span>
+                <span class="filter-count-badge" id="active-filter-count" hidden>0</span>
+              </button>
+            </div>
+
+            <div class="filter-pills-row">
+              <div class="filter-pill-group">
+                <label for="filter-department" class="filter-pill-label" data-i18n="filterDepartment">DEPARTEMEN</label>
+                <div class="pill-select-wrap">
+                  <select id="filter-department" class="pill-select" name="department">
+                    <option value="All" data-i18n="allDepartments">Semua Departemen</option>
+                    <option value="Sales">Sales</option>
+                    <option value="Research & Development">Research &amp; Development</option>
+                    <option value="Human Resources">Human Resources</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-pill-group">
+                <label for="filter-jobrole" class="filter-pill-label" data-i18n="filterJobRole">JABATAN</label>
+                <div class="pill-select-wrap">
+                  <select id="filter-jobrole" class="pill-select" name="jobRole">
+                    <option value="All" data-i18n="allJobRoles">Semua Jabatan</option>
+                    <option value="Healthcare Representative">Healthcare Representative</option>
+                    <option value="Human Resources">Human Resources</option>
+                    <option value="Laboratory Technician">Laboratory Technician</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Manufacturing Director">Manufacturing Director</option>
+                    <option value="Research Director">Research Director</option>
+                    <option value="Research Scientist">Research Scientist</option>
+                    <option value="Sales Executive">Sales Executive</option>
+                    <option value="Sales Representative">Sales Representative</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-pill-group">
+                <label for="filter-gender" class="filter-pill-label" data-i18n="filterGender">JENIS KELAMIN</label>
+                <div class="pill-select-wrap">
+                  <select id="filter-gender" class="pill-select" name="gender">
+                    <option value="All" data-i18n="allGenders">Semua Jenis Kelamin</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-pill-group">
+                <label for="filter-overtime" class="filter-pill-label" data-i18n="filterOverTime">LEMBUR</label>
+                <div class="pill-select-wrap">
+                  <select id="filter-overtime" class="pill-select" name="overTime">
+                    <option value="All" data-i18n="allOverTime">Semua Status Lembur</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Removable Active Filter Chips -->
+        <div class="active-chips" id="active-filter-chips" hidden aria-live="polite"></div>
+
+        <!-- Tab Panels Stack -->
+        <div class="tab-panels">
+          <!-- TAB 1: RINGKASAN / OVERVIEW -->
+          <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" class="tab-panel">
+            <div class="tab-panel-inner">
+              <div class="empty-state-card" id="empty-state-banner" hidden>
+                <h2 data-i18n="emptyTitle">Tidak ada data yang cocok</h2>
+                <p data-i18n="emptyDesc">Kombinasi filter yang dipilih menghasilkan 0 karyawan. Atur ulang filter untuk kembali melihat keseluruhan dataset.</p>
+                <button type="button" class="btn-forest-pill" id="empty-reset-btn" data-i18n="resetFilter">Atur Ulang Filter</button>
+              </div>
+
+              <!-- ROW 1: 4 Aligned KPI Cards -->
+              <section class="row-kpi-4" aria-label="Ringkasan metrik utama">
+                <article class="kpi-card kpi-card-hero" id="kpi-card-rate">
+                  <div class="kpi-card-head">
+                    <h2 class="kpi-card-title" data-i18n="kpiRateTitle">Tingkat Attrition</h2>
+                  </div>
+                  <p class="kpi-card-val" id="kpi-attrition-rate">16,12%</p>
+                  <p class="kpi-card-sub" id="kpi-attrition-sub">237 dari 1.470 karyawan resign</p>
+                </article>
+
+                <article class="kpi-card" id="kpi-card-active">
+                  <div class="kpi-card-head">
+                    <h2 class="kpi-card-title" data-i18n="kpiActiveTitle">Karyawan Aktif</h2>
+                    <span class="kpi-pill pill-safe" id="kpi-retention-badge">83,9% Retensi</span>
+                  </div>
+                  <p class="kpi-card-val" id="kpi-active-employees">1.233</p>
+                  <p class="kpi-card-sub" data-i18n="kpiActiveSub">Karyawan aktif bertahan</p>
+                </article>
+
+                <article class="kpi-card" id="kpi-income">
+                  <div class="kpi-card-head">
+                    <h2 class="kpi-card-title" data-i18n="kpiIncomeTitle">Rata-rata Gaji Bulanan</h2>
+                  </div>
+                  <p class="kpi-card-val" id="kpi-avg-income">$6,503</p>
+                  <p class="kpi-card-sub" id="kpi-income-sub">Aktif $6,833 &middot; Resign $4,787</p>
+                </article>
+
+                <article class="kpi-card" id="kpi-overtime">
+                  <div class="kpi-card-head">
+                    <h2 class="kpi-card-title" data-i18n="kpiOvertimeTitle">Dampak Lembur</h2>
+                    <span class="kpi-pill pill-risk" id="kpi-overtime-badge">2,9x lebih tinggi saat lembur</span>
+                  </div>
+                  <p class="kpi-card-val kpi-val-compare">
+                    <span class="val-risk" id="kpi-ot-yes">30,53%</span>
+                    <span class="val-vs">vs</span>
+                    <span class="val-safe" id="kpi-ot-no">10,44%</span>
+                  </p>
+                  <p class="kpi-card-sub" id="kpi-overtime-sub">Yes (127/416) &middot; No (110/1.054) &middot; WLB 1: 45,45%</p>
+                </article>
+              </section>
+
+              <!-- ROW 2: Main Bar Chart (65%) + Tenure Trend & Quick Access (35%) -->
+              <section class="row-chart-summary">
+                <article class="bento-card" id="chart-main">
+                  <header class="chart-card-head">
+                    <div>
+                      <h2 class="card-title" id="chart-main-title">Tingkat Attrition (%) per Departemen</h2>
+                      <p class="card-sub" id="chart-main-sub">Terracotta &gt;= rata-rata, hijau forest &lt; rata-rata. Klik batang departemen untuk menyaring.</p>
+                    </div>
+
+                    <div class="chart-view-pills" role="group" aria-label="Pilihan dimensi grafik" data-i18n-aria="chartViewAria">
+                      <button type="button" class="view-pill-btn" data-chart-view="dept" aria-pressed="true" data-i18n="chartViewDept">Departemen</button>
+                      <button type="button" class="view-pill-btn" data-chart-view="tenure" aria-pressed="false" data-i18n="chartViewTenure">Masa Kerja</button>
+                      <button type="button" class="view-pill-btn" data-chart-view="age" aria-pressed="false" data-i18n="chartViewAge">Kelompok Usia</button>
+                    </div>
+                  </header>
+
+                  <div class="chart-legend-strip">
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-attrition" aria-hidden="true"></span>
+                      <span data-i18n="legendAboveAvg">&gt;= Rata-rata</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-swatch swatch-active" aria-hidden="true"></span>
+                      <span data-i18n="legendBelowAvg">&lt; Rata-rata</span>
+                    </span>
+                    <span class="legend-item">
+                      <span class="legend-dash" aria-hidden="true"></span>
+                      <span id="chart-avg-legend">Rata-rata 16,1%</span>
+                    </span>
+                  </div>
+
+                  <div class="main-chart-canvas" id="chart-dept-tenure" role="img" aria-label="Grafik batang tingkat attrition" data-i18n-aria="mainChartAria"></div>
+                </article>
+
+                <article class="bento-card quick-trend-card" id="card-tenure-quick">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="quickCardTitle">Tren Masa Kerja</h2>
+                      <p class="card-sub" data-i18n="quickCardSub">Pola tingkat resign dari &lt;2 Thn hingga &gt;10 Thn</p>
+                    </div>
+                  </div>
+
+                  <div class="quick-stats-strip">
+                    <div class="quick-stat-box">
+                      <span class="quick-stat-label" data-i18n="quickPeakLabel">Tertinggi</span>
+                      <strong class="quick-stat-val val-risk" id="quick-tenure-peak">&lt;2 Thn (34,9%)</strong>
+                    </div>
+                    <div class="quick-stat-box">
+                      <span class="quick-stat-label" data-i18n="quickLowLabel">Terendah</span>
+                      <strong class="quick-stat-val val-safe" id="quick-tenure-low">&gt;10 Thn (8,1%)</strong>
+                    </div>
+                  </div>
+
+                  <div class="sparkline-box" id="summary-sparkline" role="img" aria-label="Grafik tren attrition lintas masa kerja" data-i18n-aria="sparklineAria"></div>
+                  <p class="card-insight" id="quick-tenure-insight"></p>
+                </article>
+              </section>
+
+              <!-- ROW 3: Job Role Table (65%) + Age Risk Profile (35%) -->
+              <section class="row-table-rec">
+                <article class="bento-card" id="table-jobrole">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="tableTitle">Attrition per Jabatan (Risiko Tertinggi)</h2>
+                      <p class="card-sub" data-i18n="tableSub">Diurutkan dari risiko tertinggi. Klik baris untuk menyaring jabatan.</p>
+                    </div>
+                  </div>
+
+                  <div tabindex="0" role="region" aria-labelledby="jobrole-table-caption" class="table-wrapper">
+                    <table class="risk-table" id="jobrole-risk-table">
+                      <caption id="jobrole-table-caption" class="sr-only" data-i18n="tableCaption">Tabel tingkat attrition per jabatan diurutkan dari risiko tertinggi</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col" data-i18n="colJobRole">Jabatan</th>
+                          <th scope="col" data-i18n="colDepartment">Departemen</th>
+                          <th scope="col" class="num-col" data-i18n="colHeadcount">Karyawan</th>
+                          <th scope="col" class="num-col" data-i18n="colAttritionPct">Attrition %</th>
+                          <th scope="col" data-i18n="colStatus">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="jobrole-table-body"></tbody>
+                    </table>
+                  </div>
+                </article>
+
+                <article class="bento-card" id="card-age-risk">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="ageCardTitle">Profil Risiko Usia</h2>
+                      <p class="card-sub" data-i18n="ageCardSub">Tingkat attrition per kelompok usia (tahun)</p>
+                    </div>
+                  </div>
+
+                  <ul class="age-risk-list" id="age-risk-list"></ul>
+                  <p class="age-insight" id="age-insight"></p>
+                </article>
+              </section>
+            </div>
+          </section>
+
+          <!-- TAB 2: PEMICU RESIGN / DRIVERS -->
+          <section role="tabpanel" id="panel-drivers" aria-labelledby="tab-drivers" class="tab-panel" hidden="until-found">
+            <div class="tab-panel-inner">
+              <p class="drv-scope-note" id="drv-scope-note" data-i18n="drvScopeNote" hidden>Kartu dan grafik lembur menampilkan Yes dan No sekaligus, jadi filter Lembur tidak menyempitkannya. Filter lain tetap berlaku.</p>
+
+              <!-- Baris 1: 2 kartu sorotan -->
+              <section class="row-drv-hl">
+                <article class="bento-card drv-card" id="drv-overtime-compare">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="drvOtTitle">Perbandingan Lembur</h2>
+                      <p class="card-sub" data-i18n="drvOtSub">Tingkat attrition karyawan lembur vs non-lembur</p>
+                    </div>
+                    <span class="kpi-pill pill-risk" id="drv-ot-multiplier" hidden></span>
+                  </div>
+
+                  <div class="drv-compare">
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="drvLegendYes">Lembur: Yes</span>
+                      <strong class="drv-compare-val val-risk" id="drv-ot-yes-rate">30,53%</strong>
+                      <span class="drv-compare-sub" id="drv-ot-yes-ratio">127 dari 416 karyawan resign</span>
+                      <div class="drv-track"><div class="drv-fill drv-fill-risk" id="drv-ot-yes-bar"></div></div>
+                    </div>
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="drvLegendNo">Lembur: No</span>
+                      <strong class="drv-compare-val val-safe" id="drv-ot-no-rate">10,44%</strong>
+                      <span class="drv-compare-sub" id="drv-ot-no-ratio">110 dari 1.054 karyawan resign</span>
+                      <div class="drv-track"><div class="drv-fill drv-fill-safe" id="drv-ot-no-bar"></div></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="bento-card drv-card" id="drv-hotspot">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="drvHotTitle">Titik Risiko Tertinggi</h2>
+                      <p class="card-sub" data-i18n="drvHotSub">Lembur: Yes dan WLB (keseimbangan kerja) skor 1</p>
+                    </div>
+                    <span class="kpi-pill pill-risk" id="drv-hot-multiple" hidden></span>
+                  </div>
+
+                  <div class="drv-compare drv-compare-single">
+                    <div class="drv-compare-col">
+                      <strong class="drv-compare-val val-risk" id="drv-hot-rate">45,45%</strong>
+                      <span class="drv-compare-sub" id="drv-hot-ratio">10 dari 22 karyawan resign</span>
+                      <div class="drv-track">
+                        <div class="drv-fill drv-fill-risk" id="drv-hot-bar"></div>
+                        <span class="drv-marker" id="drv-hot-marker" hidden></span>
+                      </div>
+                      <span class="drv-compare-sub drv-marker-label" id="drv-hot-marker-label"></span>
+                    </div>
+                  </div>
+                  <p class="drv-note" id="drv-hot-note"></p>
+                </article>
+              </section>
+
+              <!-- Baris 2: Horizontal Comparison Bar (40%) + Heatmap Matrix 2x4 (60%) -->
+              <section class="row-drv-40-60">
+                <article class="bento-card" id="drv-ot-chart-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="drvOtChartTitle">Dampak Lembur (OverTime)</h2>
+                    <p class="card-sub" data-i18n="drvOtChartSub">Perbandingan horizontal Yes vs No dengan garis rata-rata.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="drv-ot-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-drv-ot" role="img" aria-label="Grafik batang horizontal perbandingan lembur Yes dan No" data-i18n-aria="drvOtChartAria"></div>
+                  <p class="card-insight" id="drv-ot-insight"></p>
+                </article>
+
+                <article class="bento-card" id="drv-wlb-chart-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="drvWlbTitle">Matriks Risiko: Lembur x Work-Life Balance</h2>
+                    <p class="card-sub" data-i18n="drvWlbSub">Heatmap 2x4 tingkat attrition berdasarkan status lembur dan skor WLB 1-4.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                  </div>
+                  <div class="drv-heatmap-wrap" id="chart-drv-wlb" role="img" aria-label="Matriks heatmap 2 kali 4 lembur dan skor keseimbangan kerja" data-i18n-aria="drvWlbChartAria"></div>
+                  <p class="card-insight" id="drv-wlb-insight"></p>
+                </article>
+              </section>
+
+              <!-- Baris 3: Lollipop Chart Kepuasan Kerja (50%) + Horizontal Bar Status Pernikahan (50%) -->
+              <section class="row-drv-50-50">
+                <article class="bento-card" id="drv-jobsat-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="drvJobSatTitle">Kepuasan Kerja (JobSatisfaction Skor 1-4)</h2>
+                    <p class="card-sub" data-i18n="drvJobSatSub">Lollipop chart tingkat attrition per skor kepuasan dengan garis rata-rata.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="drv-jobsat-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-drv-jobsat" role="img" aria-label="Lollipop chart tingkat attrition per skor kepuasan kerja" data-i18n-aria="drvJobSatChartAria"></div>
+                  <p class="card-insight" id="drv-jobsat-insight"></p>
+                </article>
+
+                <article class="bento-card" id="drv-marital-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="drvMaritalTitle">Status Pernikahan (MaritalStatus)</h2>
+                    <p class="card-sub" data-i18n="drvMaritalSub">Horizontal bar chart nilai asli dataset dengan garis rata-rata.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="drv-marital-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-drv-marital" role="img" aria-label="Grafik batang horizontal tingkat attrition per status pernikahan" data-i18n-aria="drvMaritalChartAria"></div>
+                  <p class="card-insight" id="drv-marital-insight"></p>
+                </article>
+              </section>
+            </div>
+          </section>
+
+          <!-- TAB 3: KOMPENSASI / COMPENSATION -->
+          <section role="tabpanel" id="panel-compensation" aria-labelledby="tab-compensation" class="tab-panel" hidden="until-found">
+            <div class="tab-panel-inner">
+              <!-- Baris 1: 2 Kartu Sorotan Sejajar -->
+              <section class="row-drv-hl">
+                <article class="bento-card drv-card" id="comp-income-gap">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="compGapTitle">Kesenjangan Gaji Bulanan</h2>
+                      <p class="card-sub" data-i18n="compGapSub">Perbandingan rata-rata MonthlyIncome karyawan aktif vs resign</p>
+                    </div>
+                    <span class="kpi-pill pill-risk" id="comp-gap-badge">~30% lebih rendah saat resign</span>
+                  </div>
+
+                  <div class="drv-compare">
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="compGapActiveLabel">Aktif (No)</span>
+                      <strong class="drv-compare-val val-safe" id="comp-inc-active">$6,833</strong>
+                      <div class="drv-track"><div class="drv-fill drv-fill-safe" id="comp-inc-active-bar" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="compGapAttrLabel">Resign (Yes)</span>
+                      <strong class="drv-compare-val val-risk" id="comp-inc-attr">$4,787</strong>
+                      <div class="drv-track"><div class="drv-fill drv-fill-risk" id="comp-inc-attr-bar" style="width: 70%;"></div></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="bento-card drv-card" id="comp-perf-summary">
+                  <div class="card-head-compact">
+                    <div>
+                      <h2 class="card-title" data-i18n="compPerfTitle">Kinerja &amp; Retensi (Performance Rating)</h2>
+                      <p class="card-sub" data-i18n="compPerfSub">Tingkat attrition karyawan Rating 3 vs Rating 4</p>
+                    </div>
+                  </div>
+
+                  <div class="drv-compare">
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="compRating3">Rating 3</span>
+                      <strong class="drv-compare-val val-safe" id="comp-r3-rate">16,08%</strong>
+                      <span class="drv-compare-sub" id="comp-r3-ratio">200 dari 1.244 karyawan resign</span>
+                    </div>
+                    <div class="drv-compare-col">
+                      <span class="drv-compare-label" data-i18n="compRating4">Rating 4</span>
+                      <strong class="drv-compare-val val-risk" id="comp-r4-rate">16,37%</strong>
+                      <span class="drv-compare-sub" id="comp-r4-ratio">37 dari 226 karyawan resign</span>
+                    </div>
+                  </div>
+
+                  <p class="drv-note" id="comp-rd-note"></p>
+                </article>
+              </section>
+
+              <!-- Baris 2: Horizontal Bar Kelompok Gaji (50%) + Lollipop Job Level / Stock Option (50%) -->
+              <section class="row-drv-50-50">
+                <article class="bento-card" id="comp-income-chart-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="compIncomeChartTitle">Attrition per Kelompok Gaji (Monthly Income)</h2>
+                    <p class="card-sub" data-i18n="compIncomeChartSub">Horizontal bar chart 4 rentang gaji bulanan dengan garis rata-rata.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="comp-income-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-comp-income" role="img" aria-label="Grafik batang horizontal tingkat attrition per kelompok gaji bulanan" data-i18n-aria="compIncomeChartAria"></div>
+                  <p class="card-insight" id="comp-income-insight"></p>
+                </article>
+
+                <article class="bento-card" id="comp-level-chart-card">
+                  <header class="chart-card-head">
+                    <div>
+                      <h2 class="card-title" data-i18n="compLevelTitle">Retensi per Job Level &amp; Stock Option</h2>
+                      <p class="card-sub" data-i18n="compLevelSub">Bandingkan risiko resign berdasarkan jenjang jabatan atau opsi saham.</p>
+                    </div>
+                    <div class="chart-view-pills" role="group" aria-label="Pilih dimensi Job Level atau Stock Option" data-i18n-aria="compSwitchAria">
+                      <button type="button" class="view-pill-btn" data-comp-view="level" aria-pressed="true" data-i18n="compSwitchLevel">Job Level</button>
+                      <button type="button" class="view-pill-btn" data-comp-view="stock" aria-pressed="false" data-i18n="compSwitchStock">Stock Option</button>
+                    </div>
+                  </header>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="comp-level-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-comp-level" role="img" aria-label="Grafik lollipop retensi per job level atau stock option" data-i18n-aria="compLevelAria"></div>
+                  <p class="card-insight" id="comp-level-insight"></p>
+                </article>
+              </section>
+
+              <!-- Baris 3: Bar Chart Salary Hike (50%) + Grouped Bar Performance Rating per Dept (50%) -->
+              <section class="row-drv-50-50">
+                <article class="bento-card" id="comp-hike-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="compHikeTitle">Kenaikan Gaji (Percent Salary Hike)</h2>
+                    <p class="card-sub" data-i18n="compHikeSub">Tingkat attrition berdasarkan persentase kenaikan gaji tahunan.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="legendAboveAvg">&gt;= Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="legendBelowAvg">&lt; Rata-rata</span></span>
+                    <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span id="comp-hike-avg">Rata-rata 16,1%</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-comp-hike" role="img" aria-label="Grafik batang tingkat attrition per kelompok kenaikan gaji" data-i18n-aria="compHikeAria"></div>
+                  <p class="card-insight" id="comp-hike-insight"></p>
+                </article>
+
+                <article class="bento-card" id="comp-dept-perf-card">
+                  <div>
+                    <h2 class="card-title" data-i18n="compDeptPerfTitle">Performance Rating (3 vs 4) per Departemen</h2>
+                    <p class="card-sub" data-i18n="compDeptPerfSub">Perbandingan tingkat attrition Rating 3 vs Rating 4 pada Sales, R&amp;D, dan HR.</p>
+                  </div>
+                  <div class="chart-legend-strip">
+                    <span class="legend-item"><span class="legend-swatch swatch-active" aria-hidden="true"></span><span data-i18n="compRating3">Rating 3</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-attrition" aria-hidden="true"></span><span data-i18n="compRating4">Rating 4</span></span>
+                  </div>
+                  <div class="drv-chart-canvas" id="chart-comp-dept-perf" role="img" aria-label="Grafik batang berkelompok performance rating 3 vs 4 per departemen" data-i18n-aria="compDeptPerfAria"></div>
+                  <p class="card-insight" id="comp-dept-perf-insight"></p>
+                </article>
+              </section>
+            </div>
+          </section>
+
+          <!-- TAB 4: REKOMENDASI / RECOMMENDATIONS -->
+          <section role="tabpanel" id="panel-recommendations" aria-labelledby="tab-recommendations" class="tab-panel" hidden="until-found">
+            <div class="tab-panel-inner">
+              <header class="panel-head" id="card-recommendations">
+                <h2 class="panel-head-title" data-i18n="recTitle">Rekomendasi Operasional SDM</h2>
+                <p class="card-sub" data-i18n="recSub">Lima prioritas berbasis temuan dataset. Klik "Lihat bukti" untuk membuka data pendukungnya.</p>
+              </header>
+              <div class="rec-list" id="hr-rec-list"></div>
+            </div>
+          </section>
+
+          <!-- TAB 5: SQL & METODE / SQL & METHOD -->
+          <section role="tabpanel" id="panel-methodology" aria-labelledby="tab-methodology" class="tab-panel" hidden="until-found">
+            <div class="tab-panel-inner">
+              <!-- Bagian 1: Metodologi & Audit Data (Editorial 3-Stage Ledger) -->
+              <section class="bento-card method-audit-card" aria-labelledby="method-workflow-heading">
+                <div class="method-audit-head">
+                  <div>
+                    <h2 class="card-title" id="method-workflow-heading" data-i18n="methodWorkflowTitle">Metodologi &amp; Audit Data</h2>
+                    <p class="card-sub" data-i18n="methodWorkflowSub">Alur pengolahan 1.470 data karyawan dari pembersihan hingga pelaporan operasional SDM.</p>
+                  </div>
+                  <div class="method-audit-actions">
+                    <span class="audit-dataset-meta" data-i18n="methodDatasetMeta">1.470 baris &middot; 32 kolom &middot; 0 kosong</span>
+                    <a class="btn-outline-pill method-datacare-btn" href="https://data-care.vercel.app" target="_blank" rel="noopener noreferrer" data-i18n="methodOpenDataCare">Buka DataCare ↗</a>
+                  </div>
+                </div>
+
+                <ol class="audit-pipeline">
+                  <li class="audit-stage">
+                    <div class="audit-stage-top">
+                      <span class="audit-num" aria-hidden="true">01</span>
+                      <span class="audit-rule" aria-hidden="true"></span>
+                    </div>
+                    <h3 class="audit-title" data-i18n="methodStep1Title">Pembersihan Data</h3>
+                    <p class="audit-desc">
+                      <span data-i18n="methodStep1DescPre">Audit kualitas pada 1.470 baris dataset IBM HR melalui </span><a class="inline-ext-link" href="https://data-care.vercel.app" target="_blank" rel="noopener noreferrer" data-i18n="methodStep1LinkText">web DataCare</a><span data-i18n="methodStep1DescPost"> untuk memastikan nol nilai kosong dan menghapus tiga kolom konstan.</span>
+                    </p>
+                    <p class="audit-spec" data-i18n="methodStep1Spec">Dihapus: EmployeeCount, Over18, StandardHours</p>
+                  </li>
+
+                  <li class="audit-stage">
+                    <div class="audit-stage-top">
+                      <span class="audit-num" aria-hidden="true">02</span>
+                      <span class="audit-rule" aria-hidden="true"></span>
+                    </div>
+                    <h3 class="audit-title" data-i18n="methodStep2Title">Validasi Kueri SQL</h3>
+                    <p class="audit-desc" data-i18n="methodStep2Desc">Seluruh agregasi KPI, matriks lembur, skor Work-Life Balance, dan rentang gaji diverifikasi ulang dengan SQL sebelum divisualisasikan.</p>
+                    <p class="audit-spec" data-i18n="methodStep2Spec">6 kueri analitik utama &middot; referensi di bawah</p>
+                  </li>
+
+                  <li class="audit-stage">
+                    <div class="audit-stage-top">
+                      <span class="audit-num" aria-hidden="true">03</span>
+                      <span class="audit-rule audit-rule-end" aria-hidden="true"></span>
+                    </div>
+                    <h3 class="audit-title" data-i18n="methodStep3Title">Pelaporan Operasional SDM</h3>
+                    <p class="audit-desc" data-i18n="methodStep3Desc">Penyajian metrik dua bahasa (ID/EN) dengan filter lintas departemen, jabatan, gender, dan lembur untuk membantu prioritas retensi.</p>
+                    <p class="audit-spec" data-i18n="methodStep3Spec">Kalkulasi real-time langsung dari hr_attrition_clean.csv</p>
+                  </li>
+                </ol>
+              </section>
+
+              <!-- Bagian 2: Dokumentasi 6 Kueri SQL Utama (Pill Selector + Code Block + Copy) -->
+              <section class="bento-card sql-doc-card" aria-labelledby="method-sql-heading">
+                <div>
+                  <h2 class="card-title" id="method-sql-heading" data-i18n="methodSqlTitle">Dokumentasi Kueri SQL Utama</h2>
+                  <p class="card-sub" data-i18n="methodSqlSub">Pilih kueri di bawah untuk meninjau logika perhitungan dan menyalin kode SQL.</p>
+                </div>
+
+                <div class="sql-pills-row" id="sql-query-pills" role="group" aria-label="Pemilih 6 kueri SQL utama" data-i18n-aria="methodSqlTabsAria"></div>
+
+                <div class="sql-viewer">
+                  <div class="sql-viewer-head">
+                    <div>
+                      <h3 class="sql-query-title" id="sql-active-title"></h3>
+                      <p class="sql-query-desc" id="sql-active-desc"></p>
+                    </div>
+                    <button type="button" class="btn-copy-sql" id="btn-copy-sql" data-i18n="btnCopySql">Salin SQL</button>
+                  </div>
+                  <pre class="sql-code-pre"><code id="sql-active-code"></code></pre>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <footer class="site-footer">
+          <p data-i18n="footerSource">Sumber data: hr_attrition_clean.csv &middot; Seluruh metrik dihitung langsung dari dataset.</p>
+          <p class="footer-stage" data-i18n="footerStage">Tahap 2 &middot; Ringkasan, Pemicu Resign &amp; Rekomendasi</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Evidence Linking Toast Notification (pojok kanan bawah) -->
+  <div class="evidence-toast" id="evidence-toast" role="status" aria-live="polite" hidden>
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span class="toast-msg" id="evidence-toast-msg"></span>
+    <button type="button" class="toast-reset-btn" id="evidence-toast-reset" data-i18n="toastReset">Reset</button>
+    <button type="button" class="toast-close-btn" id="evidence-toast-close" aria-label="Tutup notifikasi" data-i18n-aria="toastCloseAria">&times;</button>
+  </div>
+
+  <!-- Accessible Floating Chart Tooltip -->
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+
+  <script src="data/hr_attrition_fallback.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
