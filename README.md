@@ -4,7 +4,7 @@
   <p>Interactive Bilingual (ID/EN) Workforce Retention &amp; Attrition Analytics Web App</p>
   <p><code>https://hr-attrition-dashboard.vercel.app</code></p>
   <p>
-    <a href="https://hr-attrition-dashboard.vercel.app">Live Demo</a> &middot;
+    <a href="[https://hr-attrition-dashboard-three.vercel.app/]">Live Demo</a> &middot;
     <a href="#preview">Preview</a> &middot;
     <a href="#project-description">Project Description</a> &middot;
     <a href="#documentation">Documentation</a> &middot;
