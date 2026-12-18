@@ -291,6 +291,8 @@
       methodStep3Title: 'Pelaporan Operasional SDM',
       methodStep3Desc: 'Penyajian metrik dua bahasa (ID/EN) dengan filter lintas departemen, jabatan, gender, dan lembur untuk membantu prioritas retensi.',
       methodStep3Spec: 'Kalkulasi real-time langsung dari hr_attrition_clean.csv',
+      methodLicenseTitle: 'Sumber Data & Lisensi',
+      methodLicenseDesc: 'Dataset IBM HR Analytics Employee Attrition & Performance (file asli: WA_Fn-UseC_-HR-Employee-Attrition.csv, 1.470 baris, 35 kolom awal) via Kaggle. Catatan: lisensi Apache 2.0 pada notebook rujukan berlaku untuk kode/notebook, terpisah dari ketentuan dataset aslinya.',
       methodSqlTitle: 'Dokumentasi Kueri SQL Utama',
       methodSqlSub: 'Pilih kueri di bawah untuk meninjau logika perhitungan dan menyalin kode SQL.',
       methodSqlTabsAria: 'Pemilih kueri SQL utama',
@@ -335,7 +337,7 @@
         }
       ],
 
-      footerSource: 'Sumber data: hr_attrition_clean.csv · Seluruh metrik dihitung langsung dari dataset.',
+      footerSource: 'Sumber: IBM HR Analytics (WA_Fn-UseC_-HR-Employee-Attrition.csv) · DataCare Web',
       footerStage: 'Lengkap · 5 Tab Analitik SDM Interaktif'
     },
 
@@ -619,6 +621,8 @@
       methodStep3Title: 'HR Operational Reporting',
       methodStep3Desc: 'Bilingual (ID/EN) reporting with cross-filtering by department, role, gender, and overtime to guide retention priorities.',
       methodStep3Spec: 'Computed live directly from hr_attrition_clean.csv',
+      methodLicenseTitle: 'Data Source & License',
+      methodLicenseDesc: 'IBM HR Analytics Employee Attrition & Performance dataset (source file: WA_Fn-UseC_-HR-Employee-Attrition.csv, 1,470 rows, 35 initial columns) via Kaggle. Note: the Apache 2.0 license on the reference notebook applies to code/notebook only, separate from the underlying dataset terms.',
       methodSqlTitle: 'Core SQL Query Documentation',
       methodSqlSub: 'Select a query below to inspect the analytical logic and copy the SQL code.',
       methodSqlTabsAria: 'Selector for core SQL queries',
@@ -663,7 +667,7 @@
         }
       ],
 
-      footerSource: 'Data source: hr_attrition_clean.csv · All metrics computed live directly from CSV.',
+      footerSource: 'Source: IBM HR Analytics (WA_Fn-UseC_-HR-Employee-Attrition.csv) · DataCare Web',
       footerStage: 'Complete · 5-Tab Interactive HR Analytics'
     }
   };

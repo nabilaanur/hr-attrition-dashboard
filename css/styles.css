@@ -2080,6 +2080,34 @@ body {
   color: var(--color-attrition);
 }
 
+.source-license-box {
+  margin-block-start: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--color-hero-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.source-license-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-active);
+}
+
+.source-license-text {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
 .sql-pills-row {
   position: relative;
   z-index: 2;
