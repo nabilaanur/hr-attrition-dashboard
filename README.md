@@ -2,9 +2,9 @@
   <img src="assets/logo.svg" alt="HR Attrition Dashboard Logo" width="68" height="68" />
   <h1>HR Attrition &amp; Employee Performance Dashboard</h1>
   <p>Interactive Bilingual (ID/EN) Workforce Retention &amp; Attrition Analytics Web App</p>
-  <p><code>https://hr-attrition-dashboard.vercel.app</code></p>
+  <p><code>https://hr-attrition-dashboard-three.vercel.app/</code></p>
   <p>
-    <a href="[https://hr-attrition-dashboard-three.vercel.app/]">Live Demo</a> &middot;
+    <a href="https://hr-attrition-dashboard-three.vercel.app/">Live Demo</a> &middot;
     <a href="#preview">Preview</a> &middot;
     <a href="#project-description">Project Description</a> &middot;
     <a href="#documentation">Documentation</a> &middot;
